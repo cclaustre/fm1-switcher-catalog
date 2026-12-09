@@ -13,7 +13,7 @@ categories and GitHub repositories. It then asks the GitHub API for each reposit
 Each FM-1 `.fwsc` is downloaded once and checked the way the chip will use it:
 
 - the published SHA-256, when the release has a `SHA256SUMS` file or GitHub gives a digest;
-- the package structure: the UFW header, the file list and every file's CRC;
+- the package structure: the UFW header, the file list, and the CRCs of `flash.bin` and `ota.bin`;
 - `flash.bin`, whose app area must decipher with the chip key `0x980F`.
 
 A file that fails is left out, and `REPORT.md` says why. Builds for the SMK-37 are left out by name.
@@ -69,7 +69,8 @@ Each `files` entry:
 | `size` | Bytes. |
 | `sha256` | Of the whole `.fwsc`. The chip checks it before it writes anything. |
 | `product` | The package's USB identity (`FM-1_918`...). |
-| `flash` | Size of its `flash.bin`. `0x93000` for fm1pkg, larger for some loaders (ChoralRoot: `0x9F000`). |
+| `flash` | Size of its `flash.bin`: `0x93000` for fm1pkg, others up to a whole-flash `0x100000`. The chip writes only `0x4000` up to that size, and never past `0xFF000` (`key_mac`). |
+| `extra` | Present when the package holds other files than `flash.bin` and `ota.bin` (M-VAVE's own packages: `USR`, `isd_config.ini`...). Their stored CRC is not a CRC16 of their bytes, so the builder does not check them, and a chip that does not write them may leave that firmware's user data out. |
 | `asset` | GitHub asset id (the builder's cache key). |
 
 The descriptions are the repositories' own, so the catalogue carries no text from the catalogue sites.

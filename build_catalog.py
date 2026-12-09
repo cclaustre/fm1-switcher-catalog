@@ -35,7 +35,7 @@ SOURCE = "https://fm1-editor.com/firmware/"
 API = "https://api.github.com"
 UA = "fm1-switcher-catalog"
 CHIP_KEY = 0x980F
-FLASH_BIN_MAX = 0xFF000             # key_mac sits at 0xFF000: a package never reaches it
+FLASH_BIN_MAX = 0x100000            # a whole-flash image; the chip never writes the head or key_mac (0xFF000)
 MAX_PKG = 2 * 1024 * 1024            # larger is not an FM-1 package
 DESC_MAX = 140
 
@@ -71,7 +71,8 @@ def enc(buf, key=0xFFFF):
 
 
 def check_fwsc(pkg):
-    """(product, flash.bin size) when the chip can install `pkg`, else (product or None, reason as a string)"""
+    """(product, {"flash": flash.bin size, "extra": other files}) when the chip can install `pkg`,
+    else (product or None, reason as a string)"""
     if len(pkg) < 20 * 0x30 + 0x40:
         return None, "too short"
     # the identity: one marker byte after each of the first 20 0x2F-byte blocks
@@ -96,7 +97,7 @@ def check_fwsc(pkg):
     lst = logical[0x40:0x40 + 0x50 * nfiles]
     if struct.unpack_from("<H", hdr, 2)[0] != crc16(lst):
         return product, "UFW file list CRC"
-    flash = None
+    flash, extra = None, []
     for n in range(nfiles):
         e = enc(lst[n * 0x50:(n + 1) * 0x50])
         _typ, _idx, dcrc, _r, off, size = struct.unpack_from("<HHHHII", e, 0)
@@ -104,8 +105,13 @@ def check_fwsc(pkg):
         label = name.decode("ascii", "replace") or "file %d" % n
         if off + size > len(logical):
             return product, label + " out of the package"
-        if crc16(logical[off:off + size]) != dcrc:
-            return product, label + " CRC"
+        # flash.bin and ota.bin carry a CRC16 of their bytes; M-VAVE's packages give the other
+        # files (USR, isd_config.ini...) a value computed otherwise, so only the SHA-256 covers them
+        if name in (b"flash.bin", b"ota.bin"):
+            if crc16(logical[off:off + size]) != dcrc:
+                return product, label + " CRC"
+        elif size and name not in (b"info.log", b"tail.bin"):
+            extra.append(label)
         if name == b"flash.bin":
             flash = logical[off:off + size]
     if flash is None:
@@ -117,7 +123,7 @@ def check_fwsc(pkg):
     body = bytes(head[2:32])
     if struct.unpack_from("<H", head, 0)[0] != crc16(body) or not body[14:].startswith(b"app_area_head"):
         return product, "app area does not decipher with chip key %#06x" % CHIP_KEY
-    return product, len(flash)
+    return product, {"flash": len(flash), "extra": extra}
 
 
 # ------------------------------------------------------------------------- network ---
@@ -258,6 +264,8 @@ def check_files(e, rel, old, report):
         o = old.get(a["id"])                         # a new upload is a new asset id
         if o and o.get("size") == a["size"] and o.get("sha256") and o.get("flash"):
             f["sha256"], f["product"], f["flash"] = o["sha256"], o.get("product", ""), o["flash"]
+            if o.get("extra"):
+                f["extra"] = o["extra"]
             files.append(f)
             continue
         if a["size"] > MAX_PKG:
@@ -278,7 +286,10 @@ def check_files(e, rel, old, report):
         if isinstance(why, str):
             report.append(f"- {e['name']}: {n} rejected: {why}")
             continue
-        f["sha256"], f["product"], f["flash"] = digest, product, why
+        f["sha256"], f["product"] = digest, product
+        f.update(why)
+        if not f["extra"]:
+            del f["extra"]
         files.append(f)
     if len(files) == 1:
         files[0]["label"] = ""
