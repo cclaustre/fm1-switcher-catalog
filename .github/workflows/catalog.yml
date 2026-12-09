@@ -1,0 +1,52 @@
+name: Catalogue
+
+# Builds README.md's catalog.json every night and publishes it on the `catalog` branch
+# (one commit, replaced each time), where the chip fetches it:
+#   https://raw.githubusercontent.com/<owner>/<repo>/catalog/catalog.json
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Previous catalogue
+        run: |
+          mkdir -p out
+          if git fetch --depth=1 origin catalog; then
+            git show FETCH_HEAD:catalog.json > prev.json || rm -f prev.json
+          fi
+
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python build_catalog.py --previous prev.json --out out/catalog.json --report out/REPORT.md
+
+      - name: Publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b catalog
+          git add catalog.json REPORT.md
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Catalogue $(date -u +%F)"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" catalog
