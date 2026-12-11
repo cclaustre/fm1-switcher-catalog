@@ -1,0 +1,71 @@
+# Catalogue report
+
+611 entries on the page, 546 in the catalogue.
+
+## Left out
+
+- Official Open: no release with a .fwsc
+- Stock firmware: no GitHub repository on the page
+- Baud Girl (FM-1+VA): no GitHub repository on the page
+- Album: no release with a .fwsc
+- AMARU OS: no release with a .fwsc
+- April OS: no release with a .fwsc
+- Bigorna: no release with a .fwsc
+- Bloomy: no release with a .fwsc
+- Braindancer: no release with a .fwsc
+- CHAOS MACHINE: no GitHub repository on the page
+- CHRISTMAS MACHINE: no GitHub repository on the page
+- CONCRETE: no GitHub repository on the page
+- COSMOS: no release with a .fwsc
+- Croc-O-Synth: no release with a .fwsc
+- DIRGE: no release with a .fwsc
+- Doom (E1M1): no release with a .fwsc
+- Drum Peter: no release with a .fwsc
+- Doom FM-1 / SMK: no release with a .fwsc
+- dubengine: no release with a .fwsc
+- Echo Ludwig: no release with a .fwsc
+- ENJAMBRE: no release with a .fwsc
+- Felucca MPE: no release with a .fwsc
+- FIELD: no release with a .fwsc
+- Finton: no release with a .fwsc
+- FM1 Phase 2: no release with a .fwsc
+- FM1 Rack: no release with a .fwsc
+- FM-1 Doom: no release with a .fwsc
+- FM-1 firmware patcher: no release with a .fwsc
+- FM-1 NES: no release with a .fwsc
+- FM1 Cofrade: no release with a .fwsc
+- FM-1 Neverhood: no release with a .fwsc
+- FMDj: no release with a .fwsc
+- FN ACID: no release with a .fwsc
+- GabberBuddy: no release with a .fwsc
+- GameDude: no release with a .fwsc
+- Groove OS: no GitHub repository on the page
+- HYP-1: no release with a .fwsc
+- JIANT FM: no release with a .fwsc
+- KO: no release with a .fwsc
+- LATIN ORGAN: no GitHub repository on the page
+- LUXR: no release with a .fwsc
+- Mariotronics: no release with a .fwsc
+- Maestro: no release with a .fwsc
+- MORPHEUS: no release with a .fwsc
+- NOCT: no release with a .fwsc
+- Norilsk: no release with a .fwsc
+- OpenIFW: no release with a .fwsc
+- OPX Solo: thomasgregorymarsden-code/Felucca-opx already listed
+- P-Vox: no installable FM-1 .fwsc in v1.3q-smk37-900
+- Quasar: no release with a .fwsc
+- REDACTED: no GitHub repository on the page
+- ReplicantFM1: no release with a .fwsc
+- RIDDIM ROOTS: no release with a .fwsc
+- SHRUB: no GitHub repository on the page
+- SLOOP ALG: no release with a .fwsc
+- SPIRALFM1: no release with a .fwsc
+- Teachie Beachie: no release with a .fwsc
+- Timer Tom: no release with a .fwsc
+- Tonitor: no release with a .fwsc
+- TRIBAL MIKE: no release with a .fwsc
+- White Rabbit: no GitHub repository on the page
+- winampFM: no release with a .fwsc
+- X0X Live: no release with a .fwsc
+- Yanfei: no release with a .fwsc
+- zp12: no release with a .fwsc
