@@ -37,6 +37,7 @@ UA = "fm1-switcher-catalog"
 CHIP_KEY = 0x980F
 FLASH_BIN_MAX = 0x100000            # a whole-flash image; the chip never writes the head or key_mac (0xFF000)
 MAX_PKG = 2 * 1024 * 1024            # larger is not an FM-1 package
+CODE_START, CODE_END = 0x4000, 0x90000   # the code area a slot's identity CRC covers
 DESC_MAX = 140
 
 # ------------------------------------------------------------------ package checks ---
@@ -123,7 +124,12 @@ def check_fwsc(pkg):
     body = bytes(head[2:32])
     if struct.unpack_from("<H", head, 0)[0] != crc16(body) or not body[14:].startswith(b"app_area_head"):
         return product, "app area does not decipher with chip key %#06x" % CHIP_KEY
-    return product, {"flash": len(flash), "extra": extra}
+    info = {"flash": len(flash), "extra": extra}
+    # the identity CRC Switcher's chip gives the slot this firmware lands in, installed from a computer or the
+    # store: CRC-32 of the code area 0x4000..0x90000 (library_impl.c code_crc), flash.bin's own bytes there
+    if len(flash) >= CODE_END:
+        info["code"] = zlib.crc32(flash[CODE_START:CODE_END])
+    return product, info
 
 
 # ------------------------------------------------------------------------- network ---
@@ -262,10 +268,15 @@ def check_files(e, rel, old, report):
         if a["browser_download_url"] != f"https://github.com/{e['repo']}/releases/download/{rel['tag_name']}/{n}":
             f["url"] = a["browser_download_url"]
         o = old.get(a["id"])                         # a new upload is a new asset id
-        if o and o.get("size") == a["size"] and o.get("sha256") and o.get("flash"):
+        # (reused only when that check gave what it gives now: "extra" always, [] for none, and "code" for a
+        # flash.bin that covers the code area. The catalogues before 2026-12-11 had neither: their packages are
+        # checked again once)
+        if o and o.get("size") == a["size"] and o.get("sha256") and o.get("flash") and "extra" in o and \
+                ("code" in o or o["flash"] < CODE_END):
             f["sha256"], f["product"], f["flash"] = o["sha256"], o.get("product", ""), o["flash"]
-            if o.get("extra"):
-                f["extra"] = o["extra"]
+            f["extra"] = o["extra"]
+            if "code" in o:
+                f["code"] = o["code"]
             files.append(f)
             continue
         if a["size"] > MAX_PKG:
@@ -287,9 +298,7 @@ def check_files(e, rel, old, report):
             report.append(f"- {e['name']}: {n} rejected: {why}")
             continue
         f["sha256"], f["product"] = digest, product
-        f.update(why)
-        if not f["extra"]:
-            del f["extra"]
+        f.update(why)                                # ("extra": [] when the chip can place every file)
         files.append(f)
     if len(files) == 1:
         files[0]["label"] = ""

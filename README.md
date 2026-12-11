@@ -70,7 +70,8 @@ Each `files` entry:
 | `sha256` | Of the whole `.fwsc`. The chip checks it before it writes anything. |
 | `product` | The package's USB identity (`FM-1_918`...). |
 | `flash` | Size of its `flash.bin`: `0x93000` for fm1pkg, others up to a whole-flash `0x100000`. The chip writes only `0x4000` up to that size, and never past `0xFF000` (`key_mac`). |
-| `extra` | Present when the package holds other files than `flash.bin` and `ota.bin` (M-VAVE's own packages: `USR`, `isd_config.ini`...). Their stored CRC is not a CRC16 of their bytes, so the builder does not check them, and a chip that does not write them may leave that firmware's user data out. |
+| `extra` | The package's other files than `flash.bin`, `ota.bin`, `info.log` and `tail.bin` (`[]`: none). M-VAVE's own packages hold `USR`, `isd_config.ini`...; some firmwares a resource file (`res.bin`, `res2.bin`) their own loader places. Their stored CRC is not a CRC16 of their bytes, so the builder does not check them. Switcher's chip installs only packages with none: the others need a computer. Always present since 2026-12-11; before, it was left out when empty, and the packages of the first catalogue (2026-12-09) had none listed even when they held such files. |
+| `code` | CRC-32 of its `flash.bin` from `0x4000` to `0x90000`: the identity CRC Switcher's chip gives the slot that firmware lands in, installed from a computer or from the store. The store marks an entry as in the library when a slot has that CRC. Left out when `flash.bin` ends before `0x90000`. Since 2026-12-11. |
 | `asset` | GitHub asset id (the builder's cache key). |
 
 The descriptions are the repositories' own, so the catalogue carries no text from the catalogue sites.
